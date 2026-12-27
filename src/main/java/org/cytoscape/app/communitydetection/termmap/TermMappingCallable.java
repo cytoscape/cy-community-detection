@@ -40,6 +40,23 @@ public class TermMappingCallable implements Callable<Boolean> {
 		return rawMemberList.replaceAll(AppUtils.CD_MEMBER_LIST_DELIMITER, ",");
 	}
 	
+	/**
+	 * Gets size of member list from AppUtils.COLUMN_CD_MEMBER_LIST_SIZE column. If
+	 * there is no value, because the column was renamed or removed, then the
+	 * members in {@code rawMemberList} are counted
+	 */
+	protected int getMemberListSize(final String rawMemberList){
+		Integer size = _network.getRow(_node).get(AppUtils.COLUMN_CD_MEMBER_LIST_SIZE,
+			Integer.class);
+		if (size != null){
+			return size;
+		}
+		if (rawMemberList == null || rawMemberList.trim().isEmpty()){
+			return 0;
+		}
+		return rawMemberList.trim().split(AppUtils.CD_MEMBER_LIST_DELIMITER).length;
+	}
+	
 	protected String getNonIntersectingMemberList(HashSet<String> intersectingMembers, final String rawMemberList){
 		
 		if (rawMemberList == null || intersectingMembers == null ||
@@ -150,8 +167,7 @@ public class TermMappingCallable implements Callable<Boolean> {
 		_network.getRow(_node).set(AppUtils.COLUMN_CD_ANNOTATED_MEMBERS_SIZE, counter);
 		_network.getRow(_node).set(AppUtils.COLUMN_CD_ANNOTATED_PVALUE, pvalue);
 		double overlap = 0.0;
-		double inputGeneSize = _network.getRow(_node).get(AppUtils.COLUMN_CD_MEMBER_LIST_SIZE,
-			Integer.class);
+		double inputGeneSize = getMemberListSize(rawMemberList);
 		
 		if (inputGeneSize > 0){
 		    overlap = (double)counter/inputGeneSize;
