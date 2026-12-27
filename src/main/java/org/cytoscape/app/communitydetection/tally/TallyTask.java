@@ -90,7 +90,7 @@ public class TallyTask extends AbstractTask {
 				return;
 			}
 			
-			List<String> memberList = _cyNetworkUtil.getMemberListForNode(_hierarchyNetwork, node);
+			List<String> memberList = _cyNetworkUtil.getMemberListForNode(_hierarchyNetwork, node, _parentNetwork);
 			if (memberList == null){
 				continue;
 			}
