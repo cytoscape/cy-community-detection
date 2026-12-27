@@ -197,4 +197,31 @@ public class TallyTaskTest {
 		assertEquals(0, val.intValue());
 		
 	}
+	
+	@Test
+	public void testRunWithSpacesInNodeNames() throws Exception {
+		CyNetwork parentNetwork = _nts.getNetwork();
+		_cyNetworkUtil.createTableColumn(parentNetwork.getDefaultNodeTable(), "foo", Integer.class, false, 0);
+		for (String name : new String[]{"New York", "Paris"}){
+			CyNode node = parentNetwork.addNode();
+			parentNetwork.getRow(node).set(CyNetwork.NAME, name);
+			parentNetwork.getRow(node).set("foo", 1);
+		}
+		List<CyColumn> tallyColumns = new ArrayList<>();
+		tallyColumns.add(parentNetwork.getDefaultNodeTable().getColumn("foo"));
+		
+		CyNetwork hierarchyNetwork = _nts.getNetwork();
+		_cyNetworkUtil.createTableColumn(hierarchyNetwork.getDefaultNodeTable(),
+				AppUtils.COLUMN_CD_MEMBER_LIST, String.class, false, "");
+		CyNode cluster = hierarchyNetwork.addNode();
+		hierarchyNetwork.getRow(cluster).set(AppUtils.COLUMN_CD_MEMBER_LIST, "New York Paris");
+		
+		new TallyTask(_cyNetworkUtil, parentNetwork, hierarchyNetwork, tallyColumns)
+				.run(mock(TaskMonitor.class));
+		
+		assertEquals(Integer.valueOf(2), hierarchyNetwork.getRow(cluster).get(
+				AppUtils.COLUMN_CD_TALLY_NAMESPACE, "foo", Integer.class));
+		assertEquals(Integer.valueOf(0), hierarchyNetwork.getRow(cluster).get(
+				AppUtils.COLUMN_CD_TALLY_NAMESPACE, AppUtils.COLUMN_CD_UNMATCHED, Integer.class));
+	}
 }
